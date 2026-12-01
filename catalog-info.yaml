@@ -24,7 +24,7 @@ spec:
       repository: elastic/dra-prep-buildkite-plugin
       pipeline_file: ".buildkite/pipeline.yml"
       provider_settings:
-        build_pull_request_forks: true
+        build_pull_request_forks: false
       teams:
         artifact-management:
           access_level: MANAGE_BUILD_AND_READ
