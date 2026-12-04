@@ -89,7 +89,9 @@ teardown() {
 # The agent sources hooks and carries exported variables into later phases;
 # mimic that by sourcing the hook and printing what it exported.
 run_hook() {
-  run bash -c 'source "$1" && echo "DIR=${DRA_PREP_DRACTL_DIR}" && echo "VERSION=${DRA_PREP_DRACTL_VERSION}"' _ "${HOOK}"
+  # Source unconditionally: on the left of && bash ignores errexit inside the
+  # sourced hook, so a failing tar/chmod/curl would fall through to the exports.
+  run bash -c 'source "$1"; echo "DIR=${DRA_PREP_DRACTL_DIR}"; echo "VERSION=${DRA_PREP_DRACTL_VERSION}"' _ "${HOOK}"
 }
 
 @test "fails with GithubPermissionSet hint when VAULT_GITHUB_TOKEN is missing" {
