@@ -49,10 +49,10 @@ release_json="$(curl -fsSL \
   -H "Authorization: Bearer ${VAULT_GITHUB_TOKEN}" \
   -H "Accept: application/vnd.github+json" \
   "https://api.github.com/repos/elastic/dractl/releases/tags/${DRACTL_VERSION}")" || {
-  echo "ERROR: could not fetch dractl ${DRACTL_VERSION} release metadata from GitHub." >&2
-  echo "       Verify the release exists and elastic/dractl is in the pipeline's GithubPermissionSet." >&2
-  exit 1
-}
+    echo "ERROR: could not fetch dractl ${DRACTL_VERSION} release metadata from GitHub." >&2
+    echo "       Verify the release exists and elastic/dractl is in the pipeline's GithubPermissionSet." >&2
+    exit 1
+  }
 
 download_asset() {
   local name="$1" dest="$2" asset_url
