@@ -2,7 +2,13 @@
 # $yaml-language-server: $schema=https://raw.githubusercontent.com/buildkite/pipeline-schema/main/schema.json
 steps:
   - label: ":white_check_mark: Pre-commit"
-    command: "python3 -mpip install pre-commit==4.6.0 && python3 -mpre_commit run --from-ref origin/HEAD --to-ref HEAD --show-diff-on-failure"
+    command: |
+      python3 -mpip install pre-commit==4.6.0
+      python3 -mpre_commit run --from-ref origin/HEAD --to-ref HEAD --show-diff-on-failure
+      # A shellcheck/shfmt pin bump only changes a hermit symlink, so the hooks above skip: lint every file with the new binary
+      if git diff --name-only origin/HEAD...HEAD | grep -qE '^bin/\.(shellcheck|shfmt)-'; then
+        python3 -mpre_commit run --all-files --show-diff-on-failure
+      fi
     plugins:
       - elastic/hermit#v1.0.2
     agents:
