@@ -64,7 +64,7 @@ The plugin runs on Linux (amd64 and arm64). All Elastic Buildkite agents meet th
 The plugin version and the `dractl` binary version are released in lockstep:
 
 1. Tag `elastic/dractl` `vX.Y.Z` → GitHub Release publishes archives + `checksums.txt`.
-2. Bump `DRACTL_VERSION="vX.Y.Z"` in `hooks/post-command`.
+2. Bump `DRACTL_VERSION="vX.Y.Z"` in `hooks/pre-command`.
 3. Commit, tag this repo `vX.Y.Z`, push.
 
 Consumers on `elastic/dra-prep#vX.Y.Z` automatically pick up the matching binary.
