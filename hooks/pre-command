@@ -10,6 +10,26 @@ set -euo pipefail
 
 DRACTL_VERSION="v0.1.11"
 
+# Validate the plugin config before the step's command runs, so a misconfigured
+# pipeline fails in seconds instead of after a long build. post-command repeats
+# the required-field checks as a safety net.
+product_id="${BUILDKITE_PLUGIN_DRA_PREP_PRODUCT_ID:-}"
+stack_version="${BUILDKITE_PLUGIN_DRA_PREP_STACK_VERSION:-}"
+workflow="${BUILDKITE_PLUGIN_DRA_PREP_WORKFLOW:-}"
+
+[[ -n "${product_id}" ]] || {
+  echo "ERROR: plugin config 'product_id' is required" >&2
+  exit 1
+}
+[[ -n "${stack_version}" ]] || {
+  echo "ERROR: plugin config 'stack_version' is required" >&2
+  exit 1
+}
+[[ -n "${workflow}" ]] || {
+  echo "ERROR: plugin config 'workflow' is required" >&2
+  exit 1
+}
+
 echo "--- :arrow_down: Fetching dractl ${DRACTL_VERSION}"
 
 if [[ -z "${VAULT_GITHUB_TOKEN:-}" ]]; then

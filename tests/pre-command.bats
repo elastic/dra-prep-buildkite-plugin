@@ -13,6 +13,9 @@ setup() {
   export TMPDIR="${HOOK_TMPDIR}"
 
   export VAULT_GITHUB_TOKEN=fake-token
+  export BUILDKITE_PLUGIN_DRA_PREP_PRODUCT_ID=elasticsearch
+  export BUILDKITE_PLUGIN_DRA_PREP_STACK_VERSION=9.7.0
+  export BUILDKITE_PLUGIN_DRA_PREP_WORKFLOW=snapshot
 
   # Determine the arch the hook will request (matches hook's uname logic)
   case "$(uname -m)" in
@@ -49,6 +52,7 @@ EOF
   # CURL_FAIL=1 simulates an HTTP error (e.g. a 401 from an expired token).
   cat >"${STUB_DIR}/curl" <<'EOF'
 #!/usr/bin/env bash
+echo "$*" >>"${CURL_STUB_DIR}/curl.log"
 if [[ "${CURL_FAIL:-}" == "1" ]]; then
   echo "curl: (22) The requested URL returned error: 401" >&2
   exit 22
@@ -92,6 +96,30 @@ run_hook() {
   # Source unconditionally: on the left of && bash ignores errexit inside the
   # sourced hook, so a failing tar/chmod/curl would fall through to the exports.
   run bash -c 'source "$1"; echo "DIR=${DRA_PREP_DRACTL_DIR}"; echo "VERSION=${DRA_PREP_DRACTL_VERSION}"' _ "${HOOK}"
+}
+
+# Config errors must fail before anything is downloaded.
+assert_config_error() {
+  run_hook
+  [ "$status" -ne 0 ]
+  echo "$output" | grep -q "$1"
+  [ ! -e "${STUB_DIR}/curl.log" ]
+  [ -z "$(ls -A "${HOOK_TMPDIR}")" ]
+}
+
+@test "fails before downloading when product_id is missing" {
+  unset BUILDKITE_PLUGIN_DRA_PREP_PRODUCT_ID
+  assert_config_error "'product_id' is required"
+}
+
+@test "fails before downloading when stack_version is missing" {
+  unset BUILDKITE_PLUGIN_DRA_PREP_STACK_VERSION
+  assert_config_error "'stack_version' is required"
+}
+
+@test "fails before downloading when workflow is missing" {
+  unset BUILDKITE_PLUGIN_DRA_PREP_WORKFLOW
+  assert_config_error "'workflow' is required"
 }
 
 @test "fails with GithubPermissionSet hint when VAULT_GITHUB_TOKEN is missing" {
